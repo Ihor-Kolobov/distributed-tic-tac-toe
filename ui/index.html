@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!--
+  Open directly in a browser after starting the backend:
+    1. ./gradlew :discovery-service:bootRun
+    2. ./gradlew :game-engine-service:bootRun
+    3. ./gradlew :game-session-service:bootRun
+    4. ./gradlew :api-gateway:bootRun
+  Then open: ui/index.html  (file:// is fine — the API calls go to http://localhost:8080)
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Distributed Tic Tac Toe</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <h1>Distributed Tic Tac Toe</h1>
+    <p class="subtitle">Automated simulation via microservices</p>
+  </header>
+
+  <main>
+    <section class="controls">
+      <button id="startBtn">▶ Start Simulation</button>
+      <span id="statusMsg" class="status-msg"></span>
+    </section>
+
+    <div id="errorBox" class="error-box hidden"></div>
+
+    <div id="result" class="hidden">
+
+      <section class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Session ID</span>
+          <span id="metaSessionId" class="meta-value mono"></span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Session Status</span>
+          <span id="metaSessionStatus" class="meta-value tag"></span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Game Status</span>
+          <span id="metaGameStatus" class="meta-value tag"></span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Winner</span>
+          <span id="metaWinner" class="meta-value tag"></span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Current Player</span>
+          <span id="metaCurrentPlayer" class="meta-value tag"></span>
+        </div>
+      </section>
+
+      <section class="board-section">
+        <h2>Final Board</h2>
+        <div id="board" class="board"></div>
+      </section>
+
+      <section class="history-section">
+        <h2>Move History <span id="moveCount" class="move-count"></span></h2>
+        <table id="historyTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Player</th>
+              <th>Row</th>
+              <th>Col</th>
+              <th>Resulting Status</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

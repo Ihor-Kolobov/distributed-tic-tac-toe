@@ -1,0 +1,78 @@
+# Start order enforced by depends_on:
+#   1. discovery-service  — Eureka Server must be healthy before anything else starts
+#   2. game-engine-service — registers with Eureka, serves game logic
+#   3. game-session-service — registers with Eureka, calls game-engine-service
+#   4. api-gateway          — registers with Eureka, routes to both services
+
+services:
+
+  # ── 1. Eureka Server ──────────────────────────────────────────────────────
+  discovery-service:
+    build:
+      context: .
+      dockerfile: discovery-service/Dockerfile
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8761/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 30s
+
+  # ── 2. Game Engine ────────────────────────────────────────────────────────
+  game-engine-service:
+    build:
+      context: .
+      dockerfile: game-engine-service/Dockerfile
+    ports:
+      - "8081:8081"
+    depends_on:
+      discovery-service:
+        condition: service_healthy
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8081/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ── 3. Game Session ───────────────────────────────────────────────────────
+  game-session-service:
+    build:
+      context: .
+      dockerfile: game-session-service/Dockerfile
+    ports:
+      - "8082:8082"
+    depends_on:
+      discovery-service:
+        condition: service_healthy
+      game-engine-service:
+        condition: service_healthy
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8082/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ── 4. API Gateway ────────────────────────────────────────────────────────
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    ports:
+      - "8080:8080"
+    depends_on:
+      discovery-service:
+        condition: service_healthy
+      game-engine-service:
+        condition: service_healthy
+      game-session-service:
+        condition: service_healthy
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
